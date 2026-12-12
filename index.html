@@ -74,7 +74,7 @@ nav.bottom .pos{color:var(--sub);font-size:.8em;text-align:center}
 .home{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
 .home .card{cursor:pointer}
 .home .card:hover{border-color:var(--ac)}
-.teams{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+.teams{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 .teams .chip{text-align:center;padding:14px 0;min-width:0}
 .slide{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;padding:4vh 6vw}
 .slide .sh{font-size:2.2vw;color:var(--ac-d);font-weight:800}
@@ -135,7 +135,7 @@ html.m-team .brand{color:#1e5a3f}
 "use strict";
 const VER='v1.3（2026年12月12日）';
 const KEY='mejiro2026_wb', SNAPS='mejiro2026_wb_snaps';
-const TEAMS='ABCDEFGH'.split(''); /* 8チーム（v1.3） */
+const TEAMS='ABCDEFGH'.split('');
 const Q7=[
  {id:'A2',name:'ひと',q:'生徒や先生は、どこから来ていますか。目白研心に来たいと思っている人はいますか'},
  {id:'B3',name:'名前',q:'「目白研心といえば」で、学校の外の人が思いうかべるもの（行事・活動・コース）はありますか'},
@@ -371,7 +371,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.card[dat
  if(d.stage){const L=list();const k=+d.stage;const i=L.findIndex(s=>s.st===k);if(i>=0){S.pos[S.mode]=i;save();render();}return;}
  if(d.go){S.pos[S.mode]=+d.go;save();render();return;}
  if(d.snap){const sn=JSON.parse(localStorage.getItem(SNAPS)||'[]')[+d.snap];if(sn&&confirm('この時点に戻しますか？（今の入力は控えに残ります）')){const cur=JSON.stringify(S);const arr=JSON.parse(localStorage.getItem(SNAPS)||'[]');arr.unshift({t:Date.now(),d:cur});localStorage.setItem(SNAPS,JSON.stringify(arr.slice(0,6)));S=deep(blank(),JSON.parse(sn.d));save();render();toast('戻しました');}return;}
- if(d.sl){if(d.sl==='x')SL=null;else SL=Math.max(0,Math.min(4,SL+Number(d.sl)));drawSlide();return;}
+ if(d.sl){if(d.sl==='x')SL=null;else SL=Math.max(0,Math.min(slides().length-1,SL+Number(d.sl)));drawSlide();return;}
  const a=d.act;if(!a)return;
  if(a==='print-pre'||a==='print-post')printSolo(a.slice(6));
  else if(a==='save-pre'||a==='save-post')exportSolo(a.slice(5));
@@ -392,7 +392,7 @@ $('bPrev').onclick=()=>{const m=S.mode;if(S.pos[m]>0){S.pos[m]--;save();render()
 $('bNext').onclick=()=>{const m=S.mode,L=list();if(S.pos[m]<L.length-1){S.pos[m]++;save();render();}else menu();};
 $('bMenu').onclick=menu;$('bHome').onclick=()=>{S.mode=null;save();render();};
 $('bSize').onclick=()=>{S.ui=S.ui||{};S.ui.small=!S.ui.small;save();render();};
-document.addEventListener('keydown',e=>{if(SL==null)return;if(e.key==='ArrowRight')SL=Math.min(4,SL+1);else if(e.key==='ArrowLeft')SL=Math.max(0,SL-1);else if(e.key==='Escape')SL=null;drawSlide();});
+document.addEventListener('keydown',e=>{if(SL==null)return;if(e.key==='ArrowRight')SL=Math.min(slides().length-1,SL+1);else if(e.key==='ArrowLeft')SL=Math.max(0,SL-1);else if(e.key==='Escape')SL=null;drawSlide();});
 window.addEventListener('error',()=>toast('画面の一部が動きません。読み込み直してください（入力は残っています）'));
 /* debug: ?demo=1&m=team&s=5 for screenshots */
 (function(){const p=new URLSearchParams(location.search);if(p.get('demo')&&window.DEMO){S=deep(blank(),window.DEMO);}if(p.get('m')){S.mode=p.get('m');S.pos[S.mode]=+(p.get('s')||0);}if(p.get('small'))S.ui={small:true};})();
